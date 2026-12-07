@@ -194,5 +194,15 @@ class PreviewClasstableDataSource extends ClasstableDataSource {
       start: 6,
       stop: 9,
     ),
+    (
+      name: "晚课示例",
+      code: "DEMO-NIGHT",
+      number: "001",
+      teacher: "示例教师",
+      classroom: "示例教室",
+      day: 4,
+      start: 10,
+      stop: 11,
+    ),
   ];
 }

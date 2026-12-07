@@ -85,12 +85,12 @@ class ClassCard extends StatelessWidget {
         ? 9.0
         : isNarrowCard
         ? 10.0
-        : (isPhoneDevice ? 12.0 : 14.0);
+        : (isPhoneDevice ? 11.5 : 14.0);
     final detailFontSize = isTinyCard
         ? 7.0
         : isNarrowCard
         ? 9.0
-        : (isPhoneDevice ? 10.0 : 12.0);
+        : (isPhoneDevice ? 9.5 : 12.0);
 
     const borderRadius = BorderRadius.all(Radius.circular(8));
     return Padding(

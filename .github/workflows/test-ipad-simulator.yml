@@ -1,0 +1,54 @@
+name: Build iPad simulator test app
+
+on:
+  push:
+    branches: [test/ipad-simulator-20261207]
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare pinned SDK and dependencies
+        run: |
+          xcodebuild -version
+          git submodule update --init --depth 1 .flutter
+          .flutter/bin/flutter --version
+          .flutter/bin/flutter config --no-analytics
+          .flutter/bin/flutter pub get --enforce-lockfile
+      - name: Build and package
+        run: |
+          .flutter/bin/flutter build ios --debug --simulator --no-codesign --target tool/ios_simulator_timetable.dart
+          app=build/ios/iphonesimulator/Runner.app
+          executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")
+          xcrun vtool -show-build "$app/$executable"
+          ditto -c -k --keepParent "$app" XDYou-timetable-iOS-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XDYou-timetable-iOS-simulator
+          path: XDYou-timetable-iOS-simulator.zip
+          retention-days: 3
+          if-no-files-found: error
+      - name: Capture iPad screenshot
+        continue-on-error: true
+        run: |
+          devices=$(xcrun simctl list devices available -j)
+          ipad=$(jq -er '[.devices[][] | select(.name | startswith("iPad"))] | first | .udid' <<< "$devices")
+          app=build/ios/iphonesimulator/Runner.app
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          xcrun simctl boot "$ipad"
+          xcrun simctl bootstatus "$ipad" -b
+          xcrun simctl install "$ipad" "$app"
+          xcrun simctl launch "$ipad" "$bundle"
+          sleep 10
+          xcrun simctl io "$ipad" screenshot XDYou-iPad.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XDYou-iPad-screenshot
+          path: XDYou-iPad.png
+          retention-days: 3
+          if-no-files-found: ignore
