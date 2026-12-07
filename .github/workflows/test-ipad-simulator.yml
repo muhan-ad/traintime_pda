@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   simulator:
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +22,11 @@ jobs:
           .flutter/bin/flutter pub get
       - name: Build and package
         run: |
-          .flutter/bin/flutter build ios --debug --simulator --no-codesign --no-pub --target tool/ios_simulator_timetable.dart
+          if ! .flutter/bin/flutter build ios --debug --simulator --no-codesign --no-pub --target tool/ios_simulator_timetable.dart --verbose > "$RUNNER_TEMP/xdyou-ios-build.log" 2>&1; then
+            grep -Ei 'error:|semantic issue|failed to build|SwiftCompile' "$RUNNER_TEMP/xdyou-ios-build.log" | tail -n 45 || true
+            tail -n 30 "$RUNNER_TEMP/xdyou-ios-build.log"
+            exit 1
+          fi
           app=build/ios/iphonesimulator/Runner.app
           executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")
           xcrun vtool -show-build "$app/$executable"
