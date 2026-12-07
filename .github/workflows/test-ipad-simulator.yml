@@ -16,13 +16,13 @@ jobs:
       - name: Prepare pinned SDK and dependencies
         run: |
           xcodebuild -version
-          git submodule update --init --depth 1 .flutter
+          git submodule update --init .flutter
           .flutter/bin/flutter --version
           .flutter/bin/flutter config --no-analytics
-          .flutter/bin/flutter pub get --enforce-lockfile
+          .flutter/bin/flutter pub get
       - name: Build and package
         run: |
-          .flutter/bin/flutter build ios --debug --simulator --no-codesign --target tool/ios_simulator_timetable.dart
+          .flutter/bin/flutter build ios --debug --simulator --no-codesign --no-pub --target tool/ios_simulator_timetable.dart
           app=build/ios/iphonesimulator/Runner.app
           executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")
           xcrun vtool -show-build "$app/$executable"
